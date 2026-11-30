@@ -11,8 +11,8 @@ CLASS zcl_ed_mass_example DEFINITION PUBLIC FINAL CREATE PUBLIC.
       "! Remember about including "INCLUDE TYPE zif_ed_mass=&gt;t_table_include."
       BEGIN OF t_data,
         some_hidden_index TYPE i,
-        matnr             TYPE matnr,
-        werks             TYPE werks_d.
+        carrid            TYPE s_carr_id,
+        connid            TYPE s_conn_id.
         INCLUDE TYPE zif_ed_mass=>t_table_include.
       TYPES:
       END OF t_data,
@@ -53,13 +53,13 @@ CLASS zcl_ed_mass_example IMPLEMENTATION.
   METHOD zif_ed_mass~modify_alv.
     alv->columns->set_as_hidden( 'SOME_HIDDEN_INDEX' ).
     "Set to get value check against check table
-    alv->columns->set_ddic_field( column = 'MATNR' field = 'MATNR' table = 'MARC' ).
+    alv->columns->set_ddic_field( column = 'CARRID' field = 'CARRID' table = 'SPFLI' ).
   ENDMETHOD.
 
   METHOD zif_ed_mass~modify_dtti_target.
     "You can modify target before user can import data from file, hide some fields or set as required etc.
     target->set_field_is_hidden( 'SOME_HIDDEN_INDEX' ).
-    target->set_field_is_required( 'MATNR' ).
+    target->set_field_is_required( 'CARRID' ).
   ENDMETHOD.
 
   METHOD zif_ed_mass~fill_table_with_db_data.
@@ -67,8 +67,8 @@ CLASS zcl_ed_mass_example IMPLEMENTATION.
     "or display selection screen build e.g. in function group.
     DATA(tab) = CAST tt_data( table_ref ).
     DATA(sel) = zcl_ed_selection_factory=>create_from_selection( selection = VALUE #(
-     ( table = 'MARC' fields = VALUE #( ( field = 'MATNR' ) ( field = 'WERKS' is_selected = abap_true ) ) ) )  ).
-    sel->aliases = VALUE #( ( alias = 'MARC_ALIAS' table = 'MARC' ) ).
+     ( table = 'SPFLI' fields = VALUE #( ( field = 'CARRID' ) ( field = 'CONNID' ) ) ) )  ).
+    sel->aliases = VALUE #( ( alias = 'SPFLI_ALIAS' table = 'SPFLI' ) ).
 
     "User cancelled, exit.
     IF NOT sel->display( start_column = 1 start_line = 1 ).
@@ -77,7 +77,7 @@ CLASS zcl_ed_mass_example IMPLEMENTATION.
 
     "Don't recreate table, just select data into existing reference.
     DATA(where) = sel->get_as_where_clause( ).
-    SELECT * FROM marc AS marc_alias WHERE (where) INTO CORRESPONDING FIELDS OF TABLE @tab->*.
+    SELECT * FROM spfli AS spfli_alias WHERE (where) INTO CORRESPONDING FIELDS OF TABLE @tab->*.
   ENDMETHOD.
 
   METHOD zif_ed_mass~function.
