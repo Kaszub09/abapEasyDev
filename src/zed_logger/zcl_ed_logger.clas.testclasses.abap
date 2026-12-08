@@ -315,6 +315,8 @@ CLASS tcl_change_header DEFINITION FINAL FOR TESTING RISK LEVEL HARMLESS DURATIO
   PRIVATE SECTION.
     METHODS:
       change_ext_id FOR TESTING,
+      change_category_only FOR TESTING,
+      change_expiry_date_only FOR TESTING,
       change_all FOR TESTING .
 
     DATA:
@@ -332,6 +334,31 @@ CLASS tcl_change_header IMPLEMENTATION.
     cut->change_header( external_identifier = REF #( ext_id_after ) ).
 
     cl_abap_unit_assert=>assert_equals( act = cut->log-external_identifier exp = ext_id_after ).
+    cl_abap_unit_assert=>assert_equals( act = cut->log-category exp = category ).
+  ENDMETHOD.
+
+  METHOD change_category_only.
+    DATA(category_after) = CONV zted_log_category( |CATEGORY AFTER| ).
+    DATA(expiry_date) = CONV zted_log_expiry_date( |20991231| ).
+    cut = zcl_ed_logger_factory=>create_logger( category = 'CATEGORY BEFORE' expiry_date = expiry_date
+        settings = zcl_ed_logger_factory=>create_settings( autosave_use = abap_false ) ).
+
+    "Must not dereference unbound expiry_date
+    cut->change_header( category = REF #( category_after ) ).
+
+    cl_abap_unit_assert=>assert_equals( act = cut->log-category exp = category_after ).
+    cl_abap_unit_assert=>assert_equals( act = cut->log-expiry_date exp = expiry_date ).
+  ENDMETHOD.
+
+  METHOD change_expiry_date_only.
+    DATA(expiry_date_after) = CONV zted_log_expiry_date( |20991231| ).
+    DATA(category) = CONV zted_log_category( |CATEGORY UNCHANGED| ).
+    cut = zcl_ed_logger_factory=>create_logger( category = category expiry_date = '99991231'
+        settings = zcl_ed_logger_factory=>create_settings( autosave_use = abap_false ) ).
+
+    cut->change_header( expiry_date = REF #( expiry_date_after ) ).
+
+    cl_abap_unit_assert=>assert_equals( act = cut->log-expiry_date exp = expiry_date_after ).
     cl_abap_unit_assert=>assert_equals( act = cut->log-category exp = category ).
   ENDMETHOD.
 
