@@ -121,7 +121,7 @@ CLASS zcl_ed_logger IMPLEMENTATION.
     IF external_identifier IS BOUND.
       log-external_identifier = external_identifier->*.
     ENDIF.
-    IF category IS BOUND.
+    IF expiry_date IS BOUND.
       log-expiry_date = expiry_date->*.
     ENDIF.
   ENDMETHOD.
